@@ -1,5 +1,6 @@
 """The core: listen to a sound, read a description, say how well the timbre fits."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -38,15 +39,27 @@ class Checker(nn.Module):
 
     @torch.inference_mode()
     def check(self, text: str, audio: Tensor, sample_rate: int) -> CheckResult:
-        sound, text = self.embed_sound(audio, sample_rate), read(text).text
-        logit = self.match(self.backbone.embed_text([text]), sound)
-        heard = self._classify(sound)
-        return CheckResult(
-            match=self.match.calibrator(logit).item(),
-            calibrated=bool(self.match.calibrator.fitted),
-            asked={word: heard.labels[word] for word in find_words(text) if word in heard.labels},
-            heard=heard,
-        )
+        return self.check_all(text, [audio], sample_rate)[0]
+
+    @torch.inference_mode()
+    def check_all(self, text: str, clips: Sequence[Tensor], sample_rate: int) -> list[CheckResult]:
+        """The same for several sounds at once, which takes hardly longer than one."""
+        windows, text = [self._windows(clip, sample_rate) for clip in clips], read(text).text
+        embedded = self.backbone.embed_audio(torch.cat(windows)).split([len(part) for part in windows])
+        sounds = [F.normalize(part.mean(0, keepdim=True), dim=-1) for part in embedded]
+        logits = self.match(self.backbone.embed_text([text]), torch.cat(sounds))[0]
+        results = []
+        for logit, sound in zip(logits, sounds, strict=True):
+            heard = self._classify(sound)
+            results.append(
+                CheckResult(
+                    match=self.match.calibrator(logit[None, None]).item(),
+                    calibrated=bool(self.match.calibrator.fitted),
+                    asked={word: heard.labels[word] for word in find_words(text) if word in heard.labels},
+                    heard=heard,
+                )
+            )
+        return results
 
     @torch.inference_mode()
     def classify(self, audio: Tensor, sample_rate: int) -> Classification:

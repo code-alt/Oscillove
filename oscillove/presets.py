@@ -22,7 +22,7 @@ SKIPPED = set(
     "a an and basic beautiful dnb for fx full in inspired instrument intro key music nice of on one patch preset remake sound "
     "standard style that the to v with your".split()
 )
-SPARE = 0.9  # what a name counts for a patch that is not our first choice for it
+SPARE = 0.7  # what a name counts for a patch that is not our first choice for it
 LOOSE = 0.6  # what a word in a preset's title counts, next to a name chosen for it
 BYTES = {"wave_data": 4, "samples": 2, "samples_stereo": 2}  # per number
 

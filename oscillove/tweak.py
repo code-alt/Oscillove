@@ -30,6 +30,16 @@ PRICE = {
     "brightness": 1.5, "body": 1.5, "attack": 2.5, "length": 2, "movement": 1, "wobble": 5, "wobble_speed": 0,
     "width": 1.5, "drive": 4, "air": 3, "space": 2,
 }  # fmt: skip
+# What brings out a word that a patch turned out to lack
+REMEDIES = {
+    "dark": {"brightness": -0.7}, "bright": {"brightness": 0.7}, "warm": {"brightness": -0.4, "drive": -0.4},
+    "harsh": {"brightness": 0.4, "drive": 0.7}, "pure": {"brightness": -0.4, "drive": -1.0, "width": -0.6},
+    "noisy": {"air": 1.0}, "wobbly": {"wobble": 0.6}, "spacious": {"space": 0.8}, "bass": {"body": 0.7},
+    "pad": {"attack": 0.4, "length": 0.6}, "pluck": {"attack": -0.8, "length": -0.8},
+}  # fmt: skip
+# Knobs that change what a sound is, not just its color. They stay put unless one of these words, or a feeling, asks
+RESERVED = {"wobble": ("wobbly",), "wobble_speed": ("wobbly",), "attack": ("pad", "pluck"), "length": ("pad", "pluck")}
+SOFTEST_STOP = 0.35  # 15 ms, as seconds ** 0.25. A sound cut off faster than that ends in a pop
 ONE_SHOT = (2, 3)  # LFO modes that play once per note, like an envelope
 
 
@@ -118,6 +128,7 @@ def complete(preset: VitalPreset) -> VitalPreset:
     data, settings = dict(preset.data), dict(preset.data["settings"])
     now = VitalPreset(data | {"settings": settings})
     sources = {source for _, source, _ in preset.modulations}
+    settings["env_1_release"] = max(now["env_1_release"], SOFTEST_STOP)
     if "velocity" not in sources and not now["velocity_track"]:
         settings["velocity_track"] = 0.4
     if "mod_wheel" not in sources:

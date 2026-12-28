@@ -59,11 +59,13 @@ def search(
     rounds: int = 10,
     population: int = 40,
     seed: int = 0,
+    limit: Callable[[Tensor], Tensor] = lambda vectors: vectors,
     progress: Callable[[int], None] = lambda done: None,
 ) -> Found:
     """Evolve from the start patches. Each round plays a new phrase, so only the timbre can win.
 
-    `prior` is added to every score: what is known about a patch before it is heard.
+    `prior` is added to every score: what is known about a patch before it is heard. `limit` puts back whatever
+    must not change.
     """
     generator = torch.Generator().manual_seed(seed)
     menus = torch.tensor([bool(param.values) for param in synth.params])
@@ -73,7 +75,7 @@ def search(
     history = []
     for _ in range(rounds):
         if plays:
-            children = _breed(pool, menus, population - len(pool), generator)
+            children = limit(_breed(pool, menus, population - len(pool), generator))
             pool = torch.cat([pool, children])
             totals = torch.cat([totals, torch.zeros(len(children))])
             counts = torch.cat([counts, torch.zeros(len(children))])

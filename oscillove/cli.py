@@ -9,10 +9,12 @@ import sys
 from pathlib import Path
 
 TAKES = 8  # after this many, takes start to repeat
+WORKERS = 2  # copies of Vital for an instant patch. Opening more takes longer than it saves
 
 HELP = """examples:
   oscillove "dark pad, slow attack, no reverb"    one patch
   oscillove "acid bass" --takes 3 --play          three versions, played when done
+  oscillove "acid bass, bright" --refine          take a minute to follow the words more closely
   oscillove "warm keys" --install                 also show it in Vital's preset browser
   oscillove                                       stay open and try things
   oscillove check "dark pad" sound.wav            how well does a sound fit a description?
@@ -47,8 +49,11 @@ def _make(argv: list[str]) -> None:
     parser.add_argument("-o", "--out", type=Path, default=Path("patches"), metavar="FOLDER", help="where to save (default: patches)")
     parser.add_argument("-p", "--play", action="store_true", help="play each patch when it is done")
     parser.add_argument("-i", "--install", action="store_true", help="also put it in Vital's own preset browser, under User")
-    parser.add_argument("-r", "--rounds", type=int, default=4, metavar="N", help="more rounds follow the words more closely, but take longer (default: 4)")
+    parser.add_argument("-r", "--refine", action="store_true", help="keep adjusting the patch by ear, for about a minute")
+    parser.add_argument("--rounds", type=int, metavar="N", help="how long to refine (default: 4). More follows the words more closely")
     args = parser.parse_args(argv)
+    args.refine = args.refine or args.rounds is not None
+    args.rounds = 4 if args.rounds is None else args.rounds
     if args.rounds < 1:
         parser.error("--rounds must be at least 1")
     library = _vital_folder() if args.install else None
@@ -58,7 +63,7 @@ def _make(argv: list[str]) -> None:
         text = " ".join(args.text).strip()
         if text:
             for take in range(args.takes):
-                _patch(maker, text, take, args, library)
+                _patch(maker, text, take, args, library, args.refine)
         else:
             _stay_open(maker, args, library)
     finally:
@@ -67,7 +72,7 @@ def _make(argv: list[str]) -> None:
 
 def _stay_open(maker, args: argparse.Namespace, library: Path | None) -> None:
     print("\nDescribe a sound, for example: dark pad, slow attack")
-    print("Then: Enter for another version, p to play it again, q to quit.")
+    print("Then: Enter for another version, r to refine this one, p to play it, q to quit.")
     text, take, recording = "", 0, None
     while True:
         said = input("\n> ").strip()
@@ -77,19 +82,24 @@ def _stay_open(maker, args: argparse.Namespace, library: Path | None) -> None:
             if recording:
                 _play(recording)
             continue
-        if said:
+        refine = args.refine
+        if said.lower() == "r":
+            if not text:
+                continue
+            refine = True
+        elif said:
             text, take = said, 0
         elif text:
             take += 1
         else:
             continue
         try:
-            recording = _patch(maker, text, take, args, library)
+            recording = _patch(maker, text, take, args, library, refine)
         except ValueError as problem:
             print(f"That did not work: {problem}")
 
 
-def _patch(maker, text: str, take: int, args: argparse.Namespace, library: Path | None) -> Path:
+def _patch(maker, text: str, take: int, args: argparse.Namespace, library: Path | None, refine: bool) -> Path:
     from .generate import save
     from .prompt import read
 
@@ -98,8 +108,10 @@ def _patch(maker, text: str, take: int, args: argparse.Namespace, library: Path 
 
     if not any(letter.isalnum() for letter in text):
         raise ValueError("describe the sound in words")
-    _status("Playing candidates")
-    patch = maker.from_text(text, args.rounds, take, progress)
+    _status("Playing candidates" if refine else "Trying it on Vital")
+    if refine:
+        maker.synth.host.grow()
+    patch = maker.from_text(text, args.rounds if refine else 0, take, progress)
     _status("")
     preset, recording = save(patch, maker.synth, args.out)
     print(f"{text}" + (f", version {take + 1}" if take else "") + f": {patch.match:.0%} match")
@@ -109,9 +121,11 @@ def _patch(maker, text: str, take: int, args: argparse.Namespace, library: Path 
     understood = [{"more attack": "slower attack", "less attack": "faster attack"}.get(part, part) for part in understood]
     if understood != [text.lower()]:
         print(f"  read as  {', '.join(understood)}")
+    if patch.fixed:
+        print(f"  repaired {', '.join(patch.fixed)}")
     missed = [word for word, verdict in patch.measured.items() if verdict is False]
     if missed:
-        print(f"  missed   {', '.join(missed)} (when measured)")
+        print(f"  missed   {', '.join(missed)} (when measured)" + ("" if refine else ". Refining may help"))
     print(f"  preset   {preset}\n  audio    {recording}")
     if library:
         library.mkdir(parents=True, exist_ok=True)
@@ -157,12 +171,13 @@ def _load_maker():
     from .vital import Vital, find_plugin
 
     plugin = find_plugin()  # before the long part, in case it is missing
-    checker = _load_checker()
     from .generate import Generator
     from .library import Library
     from .presets import WEIGHTS, Presets
 
-    maker = Generator(checker, Vital(Presets(), plugin), Library.load(WEIGHTS / "library.pt"))
+    synth = Vital(Presets(), plugin, WORKERS)
+    synth.host.warm_up()  # while the listening models load
+    maker = Generator(_load_checker(), synth, Library.load(WEIGHTS / "library.pt"))
     _status("")
     return maker
 

@@ -5,6 +5,7 @@ import multiprocessing
 import os
 import struct
 import threading
+import time
 from collections.abc import Sequence
 from concurrent.futures import ProcessPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
@@ -27,9 +28,7 @@ class VstHost:
         if not Path(path).exists():
             raise FileNotFoundError(f"no VST3 plugin at {path}")
         self.path, self.sample_rate = str(path), sample_rate
-        # Beyond about 12 copies, rendering stops getting faster.
-        fitting = int(min(max((_free_memory() - SPARE_MEMORY) / WORKER_MEMORY, 1), 12))
-        self.workers = workers or min(fitting, max(1, (os.cpu_count() or 2) // 2))
+        self.workers = workers or _fitting()
         self._pool = self._start()
 
     def _start(self) -> ProcessPoolExecutor:
@@ -41,7 +40,8 @@ class VstHost:
         """Load state i, play phrase i. Returns (states, 2, samples). Goes on with fewer workers if memory runs out."""
         while True:
             try:
-                clips = self._pool.map(_render, states, phrases, [self.sample_rate] * len(states), chunksize=2)
+                chunk = 2 if len(states) > 2 * self.workers else 1
+                clips = self._pool.map(_render, states, phrases, [self.sample_rate] * len(states), chunksize=chunk)
                 return torch.from_numpy(np.stack(list(clips)))
             except (MemoryError, BrokenProcessPool):
                 self._pool.shutdown(cancel_futures=True)
@@ -50,8 +50,26 @@ class VstHost:
                 self.workers //= 2
                 self._pool = self._start()
 
+    def warm_up(self) -> None:
+        """Open the plugin copies now, in the background, instead of when the first patch waits for them."""
+        for _ in range(self.workers):
+            self._pool.submit(_ready)
+
+    def grow(self) -> None:
+        """As many copies as fit, for a search that will play hundreds of patches."""
+        if _fitting() > self.workers:
+            self._pool.shutdown()
+            self.workers = _fitting()
+            self._pool = self._start()
+
     def close(self) -> None:
         self._pool.shutdown()
+
+
+def _fitting() -> int:
+    # Beyond about 12 copies, rendering stops getting faster.
+    fitting = int(min(max((_free_memory() - SPARE_MEMORY) / WORKER_MEMORY, 1), 12))
+    return min(fitting, max(1, (os.cpu_count() or 2) // 2))
 
 
 def _free_memory() -> float:
@@ -81,6 +99,10 @@ def _load(path: str) -> None:
     threading.Thread(target=_leave_with_parent, daemon=True).start()
 
     _plugin = load_plugin(path)
+
+
+def _ready() -> None:
+    time.sleep(0.2)  # long enough that no copy takes two of these, which would leave another unopened
 
 
 def _leave_with_parent() -> None:

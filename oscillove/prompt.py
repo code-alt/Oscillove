@@ -64,7 +64,7 @@ FEELS: dict[str, tuple[str, dict[str, float]]] = {
     "swelling, slow attack, slowly opens up, opens up, fades in, fade in, slowly builds": ("swelling", {"attack": 0.5}),
     "dry, upfront": ("dry", {"space": -0.9}),
     "reverb, echo, echoey, delay": ("", {"space": 0.6}),
-    "washed out, roomy, wet, cathedral": ("spacious", {"space": 0.6}),
+    "spacious, washed out, roomy, wet, cathedral": ("spacious", {"space": 0.6, "width": 0.3}),
     "breathy, whispery": ("airy", {"air": 0.5}),
     "clean, polished": ("clean", {"drive": -0.8, "air": -0.3}),
     "static, steady": ("steady", {"movement": -0.8}),

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "oscillove"
-version = "0.1.0"
+version = "0.2.0"
 description = "Describe a sound, get a Vital synth preset."
 readme = "README.md"
 license = "GPL-3.0-only"
