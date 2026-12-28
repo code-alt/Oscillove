@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oscillove"
+version = "0.1.0"
+description = "Describe a sound, get a Vital synth preset."
+readme = "README.md"
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = ["torch>=2.6", "numpy", "transformers>=5", "pedalboard>=0.9.4"]
+
+[project.optional-dependencies]
+gpu = ["onnx", "onnxruntime-directml; sys_platform == 'win32'"]
+
+[project.scripts]
+oscillove = "oscillove.cli:main"
+
+[tool.setuptools]
+packages = ["oscillove"]
+
+[tool.setuptools.package-data]
+oscillove = ["weights/*"]
