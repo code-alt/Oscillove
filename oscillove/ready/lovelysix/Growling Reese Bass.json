@@ -1,0 +1,53 @@
+{
+  "format": "lovelysix-preset",
+  "version": 1,
+  "name": "Black Water",
+  "category": "Bass",
+  "author": "LovelySix",
+  "notes": "A wide reese that churns by itself. Hold long low notes; the wheel opens it up.",
+  "params": {
+    "binaural": true,
+    "drift": 0.4,
+    "glide": 0.05,
+    "voice_mode": "LEGATO",
+    "dds1_detune": 0.373,
+    "dds1_range": -1,
+    "dds1_super": "FULL",
+    "dds1_wave": "SAW",
+    "dds2_range": "16'",
+    "dds2_tune": 0.14,
+    "dds2_wave": "SAW",
+    "mix": 0.364,
+    "lfo1_phase": 0.41,
+    "lfo1_rate": 0.28,
+    "lfo1_wave": "SINE",
+    "lfo2_pitch": 0,
+    "vcf_cutoff": 7020.0,
+    "vcf_drive": "2",
+    "vcf_key": "HALF",
+    "vcf_lfo1": 0.117,
+    "vcf_res": 0.0,
+    "env2_attack": 0.006,
+    "env2_decay": 1.1,
+    "env2_release": 0.0721,
+    "env2_sustain": 1.0,
+    "vca_level": 1.0
+  },
+  "matrix": [
+    {
+      "from": "WHEEL",
+      "to": "FREQ",
+      "amount": 0.35
+    },
+    {
+      "from": "TOUCH",
+      "to": "FREQ",
+      "amount": 0.3
+    },
+    {
+      "from": "SLIDE",
+      "to": "RES",
+      "amount": 0.3
+    }
+  ]
+}

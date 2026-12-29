@@ -1,0 +1,57 @@
+{
+  "format": "lovelysix-preset",
+  "version": 1,
+  "name": "Corner Store",
+  "category": "Lead",
+  "author": "LovelySix",
+  "notes": "A smooth mono lead that glides between overlapping notes. Vibrato is on the wheel.",
+  "params": {
+    "binaural": false,
+    "drift": 0.25,
+    "glide": 0.06,
+    "voice_mode": "LEGATO",
+    "dds1_wave": "SAW",
+    "dds2_tune": 0.07,
+    "dds2_wave": "PULSE",
+    "dds2_width": 0.444,
+    "mix": 0.462,
+    "lfo1_phase": 0,
+    "lfo2_pitch": 0.3,
+    "lfo2_rate": 5.4,
+    "vcf_cutoff": 1400.0,
+    "vcf_drive": "1",
+    "vcf_env": 0.27,
+    "vcf_key": "FULL",
+    "vcf_res": 0.164,
+    "env1_attack": 0.01,
+    "env1_decay": 0.489,
+    "env1_release": 0.2,
+    "env1_sustain": 0.552,
+    "env2_attack": 0.006,
+    "env2_decay": 0.981,
+    "env2_release": 0.25,
+    "env2_sustain": 1.0,
+    "chorus": "I",
+    "delay_feedback": 0.42,
+    "delay_level": 0.32,
+    "delay_time": 0.487,
+    "vca_level": 0.65
+  },
+  "matrix": [
+    {
+      "from": "WHEEL",
+      "to": "FREQ",
+      "amount": 0.1
+    },
+    {
+      "from": "TOUCH",
+      "to": "FREQ",
+      "amount": 0.3
+    },
+    {
+      "from": "SLIDE",
+      "to": "FREQ",
+      "amount": 0.3
+    }
+  ]
+}

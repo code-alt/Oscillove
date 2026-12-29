@@ -1,0 +1,58 @@
+{
+  "format": "lovelysix-preset",
+  "version": 1,
+  "name": "Silver Worm",
+  "category": "Bass",
+  "author": "LovelySix",
+  "notes": "A squelchy acid bass. Hit harder for more bite, and overlap notes to slide.",
+  "params": {
+    "binaural": false,
+    "drift": 0.15,
+    "glide": 0.06,
+    "voice_mode": "LEGATO",
+    "dds1_range": -1,
+    "dds1_wave": "SAW",
+    "dds2_mode": "X-FADE",
+    "dds2_range": "LFO",
+    "dds2_wave": "SQUARE",
+    "mix": 0.199,
+    "lfo1_phase": 0,
+    "lfo2_pitch": 0,
+    "vcf_cutoff": 165.0,
+    "vcf_drive": "2",
+    "vcf_env": 0.4,
+    "vcf_key": "OFF",
+    "vcf_res": 0.664,
+    "env1_attack": 0.001,
+    "env1_decay": 0.384,
+    "env1_release": 0.1,
+    "env1_sustain": 0.164,
+    "env2_attack": 0.002,
+    "env2_decay": 1.29,
+    "env2_release": 0.0345,
+    "env2_sustain": 0.551,
+    "vca_level": 1.0
+  },
+  "matrix": [
+    {
+      "from": "WHEEL",
+      "to": "FREQ",
+      "amount": 0.35
+    },
+    {
+      "from": "TOUCH",
+      "to": "FREQ",
+      "amount": 0.3
+    },
+    {
+      "from": "SLIDE",
+      "to": "RES",
+      "amount": 0.25
+    },
+    {
+      "from": "VEL",
+      "to": "VCF ENV",
+      "amount": 0.2
+    }
+  ]
+}

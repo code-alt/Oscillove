@@ -1,0 +1,39 @@
+{
+  "format": "lovelysix-preset",
+  "version": 1,
+  "name": "Pocket Arcade",
+  "category": "Lead",
+  "author": "LovelySix",
+  "notes": "A clean square with a thin pulse an octave up, like a handheld game. Vibrato is on the wheel.",
+  "params": {
+    "binaural": false,
+    "drift": 0,
+    "dds1_wave": "SQUARE",
+    "dds2_range": "4'",
+    "dds2_wave": "PULSE",
+    "dds2_width": 0.287,
+    "mix": 0.16,
+    "lfo1_phase": 0.15,
+    "lfo2_pitch": 0.3,
+    "lfo2_rate": 5.4,
+    "vcf_cutoff": 16000.0,
+    "vcf_res": 0.0161,
+    "env2_attack": 0.001,
+    "env2_decay": 0.659,
+    "env2_release": 0.0381,
+    "env2_sustain": 0.71,
+    "vca_level": 1.0
+  },
+  "matrix": [
+    {
+      "from": "TOUCH",
+      "to": "MIX",
+      "amount": 0.3
+    },
+    {
+      "from": "SLIDE",
+      "to": "FREQ",
+      "amount": -0.4
+    }
+  ]
+}

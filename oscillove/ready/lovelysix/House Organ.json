@@ -1,0 +1,54 @@
+{
+  "format": "lovelysix-preset",
+  "version": 1,
+  "name": "Garage Light",
+  "category": "Organ",
+  "author": "LovelySix",
+  "notes": "A short, hollow house organ with a knock. Works for chords and for bass lines.",
+  "params": {
+    "binaural": false,
+    "drift": 0.05,
+    "dds1_wave": "SINE",
+    "dds2_range": "16'",
+    "dds2_wave": "SINE",
+    "mix": 0.556,
+    "mod_cross": 0.14,
+    "mod_linear": true,
+    "lfo1_phase": 0.12,
+    "lfo2_pitch": 0,
+    "vcf_cutoff": 4500,
+    "vcf_drive": "1",
+    "vcf_res": 0.0,
+    "env1_attack": 0.001,
+    "env1_decay": 0.09,
+    "env1_release": 0.1,
+    "env1_sustain": 0,
+    "env2_attack": 0.001,
+    "env2_decay": 0.592,
+    "env2_release": 0.1,
+    "env2_sustain": 0.45,
+    "vca_level": 1.0
+  },
+  "matrix": [
+    {
+      "from": "WHEEL",
+      "to": "X-MOD",
+      "amount": 0.15
+    },
+    {
+      "from": "TOUCH",
+      "to": "X-MOD",
+      "amount": 0.15
+    },
+    {
+      "from": "SLIDE",
+      "to": "X-MOD",
+      "amount": 0.15
+    },
+    {
+      "from": "ENV 1",
+      "to": "X-MOD",
+      "amount": 0.4
+    }
+  ]
+}

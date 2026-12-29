@@ -1,0 +1,65 @@
+{
+  "format": "lovelysix-preset",
+  "version": 1,
+  "name": "Warehouse Door",
+  "category": "Lead",
+  "author": "LovelySix",
+  "notes": "The old rave hoover, swooping up into every note. Try fifths and minor chords.",
+  "params": {
+    "drift": 0.3,
+    "dds1_detune": 0.494,
+    "dds1_super": "FULL",
+    "dds1_wave": "SAW",
+    "dds2_range": "16'",
+    "dds2_wave": "PULSE",
+    "dds2_width": 0.327,
+    "mix": 0.27,
+    "mod_pwm": 0.138,
+    "lfo1_rate": 0.55,
+    "lfo2_pitch": 0,
+    "vcf_cutoff": 14400.0,
+    "vcf_drive": "1",
+    "vcf_key": "HALF",
+    "vcf_res": 0.1,
+    "env1_attack": 0.001,
+    "env1_decay": 0.232,
+    "env1_release": 0.1,
+    "env1_sustain": 0.0,
+    "env2_attack": 0.004,
+    "env2_decay": 0.94,
+    "env2_release": 0.129,
+    "env2_sustain": 1.0,
+    "chorus": "II",
+    "delay_feedback": 0.435,
+    "delay_level": 0.017,
+    "delay_time": 0.544,
+    "vca_level": 1.0
+  },
+  "matrix": [
+    {
+      "from": "WHEEL",
+      "to": "FREQ",
+      "amount": 0.25
+    },
+    {
+      "from": "TOUCH",
+      "to": "FREQ",
+      "amount": -0.3
+    },
+    {
+      "from": "SLIDE",
+      "to": "FREQ",
+      "amount": 0.3
+    },
+    {
+      "from": "ENV 1",
+      "to": "DDS 1",
+      "amount": -0.12
+    },
+    {
+      "from": "ENV 1",
+      "to": "DDS 2",
+      "amount": -0.12
+    }
+  ]
+}

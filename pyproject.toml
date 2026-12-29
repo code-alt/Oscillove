@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "oscillove"
-version = "0.2.0"
-description = "Describe a sound, get a Vital synth preset."
+version = "0.3.0"
+description = "Describe a sound, get a preset for Vital, Serum 2 or LovelySix."
 readme = "README.md"
 license = "GPL-3.0-only"
 license-files = ["LICENSE"]
@@ -22,4 +22,4 @@ oscillove = "oscillove.cli:main"
 packages = ["oscillove"]
 
 [tool.setuptools.package-data]
-oscillove = ["weights/*"]
+oscillove = ["weights/*", "ready/*/*"]

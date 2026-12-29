@@ -17,6 +17,7 @@ HELP = """examples:
   oscillove "acid bass, bright" --refine          take a minute to follow the words more closely
   oscillove "warm keys" --install                 also show it in Vital's preset browser
   oscillove                                       stay open and try things
+  oscillove "supersaw lead" --synth serum         the closest finished Serum 2 preset
   oscillove check "dark pad" sound.wav            how well does a sound fit a description?
 
 Be direct: name the sound, then describe it. It matches words rather than understanding
@@ -41,17 +42,24 @@ def main() -> None:
 
 def _make(argv: list[str]) -> None:
     parser = argparse.ArgumentParser(
-        prog="oscillove", description="Makes Vital synth presets from a description.", epilog=HELP,
+        prog="oscillove", description="Finds or makes a synth preset from a description.", epilog=HELP,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )  # fmt: skip
     parser.add_argument("text", nargs="*", help="the sound you want. Leave it out to stay open and try things")
     parser.add_argument("-n", "--takes", type=int, default=1, choices=range(1, TAKES + 1), metavar="N", help=f"make N versions, up to {TAKES}")
     parser.add_argument("-o", "--out", type=Path, default=Path("patches"), metavar="FOLDER", help="where to save (default: patches)")
     parser.add_argument("-p", "--play", action="store_true", help="play each patch when it is done")
-    parser.add_argument("-i", "--install", action="store_true", help="also put it in Vital's own preset browser, under User")
+    parser.add_argument("-i", "--install", action="store_true", help="also put it in the synth's own preset browser")
     parser.add_argument("-r", "--refine", action="store_true", help="keep adjusting the patch by ear, for about a minute")
     parser.add_argument("--rounds", type=int, metavar="N", help="how long to refine (default: 4). More follows the words more closely")
+    parser.add_argument("-s", "--synth", choices=("vital", "serum", "lovelysix"), default="vital", help="which synth it is for (default: vital)")
     args = parser.parse_args(argv)
+    if args.synth != "vital":
+        if args.refine or args.rounds is not None or args.play:
+            parser.error("--refine, --rounds and --play only work with Vital")
+        if not args.text:
+            parser.error("describe a sound")
+        return _ready(" ".join(args.text), args)
     args.refine = args.refine or args.rounds is not None
     args.rounds = 4 if args.rounds is None else args.rounds
     if args.rounds < 1:
@@ -68,6 +76,16 @@ def _make(argv: list[str]) -> None:
             _stay_open(maker, args, library)
     finally:
         maker.synth.close()
+
+
+def _ready(text: str, args: argparse.Namespace) -> None:
+    from .ready import SYNTHS, installed, pick, save
+
+    library = installed(args.synth) if args.install else None
+    for file in pick(args.synth, text, args.takes):
+        print(f"{file.stem}, for {SYNTHS[args.synth]}\n  preset   {save(file, args.out)}")
+        if library:
+            print(f"  installed {save(file, library)}")
 
 
 def _stay_open(maker, args: argparse.Namespace, library: Path | None) -> None:

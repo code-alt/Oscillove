@@ -1,0 +1,54 @@
+{
+  "format": "lovelysix-preset",
+  "version": 1,
+  "name": "Cellar Door",
+  "category": "Bass",
+  "author": "LovelySix",
+  "notes": "Saw and pulse through a round filter, solid down low. A plain synth bass that fits most songs.",
+  "params": {
+    "binaural": false,
+    "drift": 0.15,
+    "glide": 0.05,
+    "voice_mode": "LEGATO",
+    "dds1_range": -1,
+    "dds1_wave": "SAW",
+    "dds2_range": "16'",
+    "dds2_tune": 0.06,
+    "dds2_wave": "PULSE",
+    "dds2_width": 0.267,
+    "mix": 0.447,
+    "lfo1_phase": 0,
+    "lfo2_pitch": 0,
+    "vcf_cutoff": 191.0,
+    "vcf_drive": "1",
+    "vcf_env": 0.646,
+    "vcf_key": "HALF",
+    "vcf_res": 0.0775,
+    "env1_attack": 0.002,
+    "env1_decay": 1.02,
+    "env1_release": 0.1,
+    "env1_sustain": 0.289,
+    "env2_attack": 0.003,
+    "env2_decay": 1.02,
+    "env2_release": 0.0935,
+    "env2_sustain": 0.845,
+    "vca_level": 1.0
+  },
+  "matrix": [
+    {
+      "from": "WHEEL",
+      "to": "FREQ",
+      "amount": 0.3
+    },
+    {
+      "from": "TOUCH",
+      "to": "FREQ",
+      "amount": 0.3
+    },
+    {
+      "from": "SLIDE",
+      "to": "FREQ",
+      "amount": 0.3
+    }
+  ]
+}

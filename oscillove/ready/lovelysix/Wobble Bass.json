@@ -1,0 +1,54 @@
+{
+  "format": "lovelysix-preset",
+  "version": 1,
+  "name": "Iron Elevator",
+  "category": "Bass",
+  "author": "LovelySix",
+  "notes": "A wobble bass. The wheel makes it faster; turn on SYNC to lock it to the song.",
+  "params": {
+    "binaural": true,
+    "drift": 0.15,
+    "glide": 0.05,
+    "voice_mode": "LEGATO",
+    "dds1_detune": 0.5,
+    "dds1_range": -1,
+    "dds1_super": "FULL",
+    "dds1_wave": "SAW",
+    "dds2_range": "16'",
+    "dds2_tune": -0.05,
+    "dds2_wave": "PULSE",
+    "dds2_width": 0.395,
+    "mix": 0.31,
+    "lfo1_mode": "FREE",
+    "lfo1_phase": 0.0,
+    "lfo1_rate": 0.593,
+    "lfo1_wave": "SINE",
+    "lfo2_pitch": 0,
+    "vcf_cutoff": 1060.0,
+    "vcf_drive": "2",
+    "vcf_lfo1": 0.485,
+    "vcf_res": 0.25,
+    "env2_attack": 0.004,
+    "env2_decay": 1.06,
+    "env2_release": 0.0527,
+    "env2_sustain": 1.0,
+    "vca_level": 1.0
+  },
+  "matrix": [
+    {
+      "from": "WHEEL",
+      "to": "RATE",
+      "amount": 0.3
+    },
+    {
+      "from": "TOUCH",
+      "to": "FREQ",
+      "amount": 0.3
+    },
+    {
+      "from": "SLIDE",
+      "to": "RES",
+      "amount": 0.3
+    }
+  ]
+}

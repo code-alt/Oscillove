@@ -1,0 +1,56 @@
+{
+  "format": "lovelysix-preset",
+  "version": 1,
+  "name": "Long Fuse",
+  "category": "Bass",
+  "author": "LovelySix",
+  "notes": "A long boom with a knock at the front. Short notes thump, held ones ring out and slide.",
+  "params": {
+    "binaural": false,
+    "drift": 0.15,
+    "glide": 0.07,
+    "voice_mode": "LEGATO",
+    "dds1_range": -1,
+    "dds1_wave": "SINE",
+    "dds2_range": "8'",
+    "dds2_wave": "SINE",
+    "mix": 0.0455,
+    "mod_env1": 0.12,
+    "lfo1_phase": 0,
+    "lfo2_pitch": 0,
+    "vcf_cutoff": 650.0,
+    "vcf_drive": "2",
+    "vcf_res": 0.0,
+    "env1_attack": 0.001,
+    "env1_decay": 0.0892,
+    "env1_release": 0.05,
+    "env1_sustain": 0.000374,
+    "env2_attack": 0.001,
+    "env2_decay": 2.67,
+    "env2_release": 0.182,
+    "env2_sustain": 0.0,
+    "vca_level": 1.0
+  },
+  "matrix": [
+    {
+      "from": "WHEEL",
+      "to": "MIX",
+      "amount": 0.3
+    },
+    {
+      "from": "TOUCH",
+      "to": "MIX",
+      "amount": 0.3
+    },
+    {
+      "from": "SLIDE",
+      "to": "MIX",
+      "amount": 0.3
+    },
+    {
+      "from": "VEL",
+      "to": "FREQ",
+      "amount": 0.2
+    }
+  ]
+}

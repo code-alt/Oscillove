@@ -1,0 +1,54 @@
+{
+  "format": "lovelysix-preset",
+  "version": 1,
+  "name": "Festival Lights",
+  "category": "Lead",
+  "author": "LovelySix",
+  "notes": "Bright stacked saws for big chords. The wheel opens the filter for the drop.",
+  "params": {
+    "drift": 0.25,
+    "dds1_detune": 0.545,
+    "dds1_super": "FULL",
+    "dds1_wave": "SAW",
+    "dds2_range": "4'",
+    "dds2_tune": 0.04,
+    "dds2_wave": "SAW",
+    "mix": 0.244,
+    "lfo2_pitch": 0,
+    "hpf_cutoff": 82.7,
+    "hpf_mode": "MANUAL",
+    "vcf_cutoff": 7120.0,
+    "vcf_env": 0.242,
+    "vcf_key": "HALF",
+    "vcf_res": 0.101,
+    "env1_attack": 0.002,
+    "env1_decay": 0.261,
+    "env1_release": 0.3,
+    "env1_sustain": 0.484,
+    "env2_attack": 0.004,
+    "env2_decay": 1.2,
+    "env2_release": 0.28,
+    "env2_sustain": 0.82,
+    "delay_feedback": 0.5,
+    "delay_level": 0.211,
+    "delay_time": 0.654,
+    "vca_level": 1.0
+  },
+  "matrix": [
+    {
+      "from": "WHEEL",
+      "to": "FREQ",
+      "amount": 0.25
+    },
+    {
+      "from": "TOUCH",
+      "to": "FREQ",
+      "amount": -0.3
+    },
+    {
+      "from": "SLIDE",
+      "to": "FREQ",
+      "amount": 0.3
+    }
+  ]
+}

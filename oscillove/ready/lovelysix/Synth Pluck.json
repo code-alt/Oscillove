@@ -1,0 +1,56 @@
+{
+  "format": "lovelysix-preset",
+  "version": 1,
+  "name": "Paper Lantern",
+  "category": "Pluck",
+  "author": "LovelySix",
+  "notes": "A bright pluck that closes quickly. Good for arpeggios and offbeat chords.",
+  "params": {
+    "drift": 0.25,
+    "dds1_wave": "SAW",
+    "dds2_tune": 0.05,
+    "dds2_wave": "PULSE",
+    "dds2_width": 0.485,
+    "mix": 0.24,
+    "lfo1_phase": 0.332,
+    "lfo2_pitch": 0,
+    "vcf_cutoff": 565.0,
+    "vcf_env": 0.8,
+    "vcf_key": "HALF",
+    "vcf_res": 0.0,
+    "env1_attack": 0.001,
+    "env1_decay": 0.16,
+    "env1_release": 0.35,
+    "env1_sustain": 0.12,
+    "env2_attack": 0.001,
+    "env2_decay": 0.45,
+    "env2_release": 0.45,
+    "env2_sustain": 0,
+    "delay_feedback": 0.333,
+    "delay_level": 0.172,
+    "delay_time": 0.622,
+    "vca_level": 1.0
+  },
+  "matrix": [
+    {
+      "from": "WHEEL",
+      "to": "E1 D",
+      "amount": 0.25
+    },
+    {
+      "from": "TOUCH",
+      "to": "FREQ",
+      "amount": 0.3
+    },
+    {
+      "from": "SLIDE",
+      "to": "FREQ",
+      "amount": 0.3
+    },
+    {
+      "from": "VEL",
+      "to": "FREQ",
+      "amount": 0.15
+    }
+  ]
+}
