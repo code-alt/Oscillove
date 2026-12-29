@@ -5,6 +5,7 @@ turns a knob when that brings the sound closer to the text.
 """
 
 import math
+import random
 
 import torch
 from torch import Tensor
@@ -39,6 +40,7 @@ REMEDIES = {
 }  # fmt: skip
 # Knobs that change what a sound is, not just its color. They stay put unless one of these words, or a feeling, asks
 RESERVED = {"wobble": ("wobbly",), "wobble_speed": ("wobbly",), "attack": ("pad", "pluck"), "length": ("pad", "pluck")}
+WAVE_KNOBS = ("wave_frame", "spectral_morph_type", "spectral_morph_amount", "distortion_type", "distortion_amount")
 SOFTEST_STOP = 0.35  # 15 ms, as seconds ** 0.25. A sound cut off faster than that ends in a pop
 ONE_SHOT = (2, 3)  # LFO modes that play once per note, like an envelope
 
@@ -117,6 +119,28 @@ def tweak(preset: VitalPreset, knobs: dict[str, float]) -> VitalPreset:
             settings |= {"reverb_decay_time": 1.0, "reverb_pre_low_cutoff": 35.0, "reverb_size": 0.6}
         settings |= {"reverb_on": 1.0, "reverb_dry_wet": reverb + (0.55 - min(reverb, 0.55)) * space}
         settings["reverb_decay_time"] = float(settings.get("reverb_decay_time", 0.0)) + 1.2 * space
+    return now
+
+
+def cross(preset: VitalPreset, donor: VitalPreset, amount: float, rng: random.Random) -> VitalPreset:
+    """Give a patch waves, and maybe a filter and movement, from another one. Its notes, envelopes and loudness stay."""
+    settings = dict(preset.data["settings"])
+    now = VitalPreset(preset.data | {"settings": settings})
+    mine, theirs = _oscillators(now), _oscillators(donor)
+    tables, lent = list(settings.get("wavetables", [])), donor.data["settings"].get("wavetables", [])
+    if len(tables) == len(lent) == 3 and mine and theirs:
+        for i in rng.sample(mine, max(1, round(amount * len(mine)))):
+            other = rng.choice(theirs)
+            tables[i - 1] = lent[other - 1]
+            settings |= {f"osc_{i}_{knob}": donor[f"osc_{other}_{knob}"] for knob in WAVE_KNOBS}
+        settings["wavetables"] = tables
+    if rng.random() < amount and _filters(now) and _filters(donor):
+        i, other = _filters(now)[0], _filters(donor)[0]
+        settings |= {f"filter_{i}_{knob}": donor[f"filter_{other}_{knob}"] for knob in ("model", "style", "resonance", "drive")}
+    lfo = _free_lfo(now)
+    if lfo and mine and rng.random() < amount:
+        _set_lfo(settings, lfo, rng.uniform(-3, 1))
+        connect(settings, f"lfo_{lfo}", f"osc_{rng.choice(mine)}_wave_frame", rng.uniform(0.1, 0.5) * amount)
     return now
 
 

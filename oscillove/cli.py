@@ -52,11 +52,12 @@ def _make(argv: list[str]) -> None:
     parser.add_argument("-i", "--install", action="store_true", help="also put it in the synth's own preset browser")
     parser.add_argument("-r", "--refine", action="store_true", help="keep adjusting the patch by ear, for about a minute")
     parser.add_argument("--rounds", type=int, metavar="N", help="how long to refine (default: 4). More follows the words more closely")
+    parser.add_argument("-u", "--unique", type=int, default=0, choices=range(101), metavar="0-100", help="how different it should sound from the patch it starts as (default: 0)")
     parser.add_argument("-s", "--synth", choices=("vital", "serum", "lovelysix"), default="vital", help="which synth it is for (default: vital)")
     args = parser.parse_args(argv)
     if args.synth != "vital":
-        if args.refine or args.rounds is not None or args.play:
-            parser.error("--refine, --rounds and --play only work with Vital")
+        if args.refine or args.rounds is not None or args.play or args.unique:
+            parser.error("--refine, --rounds, --play and --unique only work with Vital")
         if not args.text:
             parser.error("describe a sound")
         return _ready(" ".join(args.text), args)
@@ -129,7 +130,7 @@ def _patch(maker, text: str, take: int, args: argparse.Namespace, library: Path 
     _status("Playing candidates" if refine else "Trying it on Vital")
     if refine:
         maker.synth.host.grow()
-    patch = maker.from_text(text, args.rounds if refine else 0, take, progress)
+    patch = maker.from_text(text, args.rounds if refine else 0, take, progress, args.unique / 100)
     _status("")
     preset, recording = save(patch, maker.synth, args.out)
     print(f"{text}" + (f", version {take + 1}" if take else "") + f": {patch.match:.0%} match")
@@ -139,6 +140,8 @@ def _patch(maker, text: str, take: int, args: argparse.Namespace, library: Path 
     understood = [{"more attack": "slower attack", "less attack": "faster attack"}.get(part, part) for part in understood]
     if understood != [text.lower()]:
         print(f"  read as  {', '.join(understood)}")
+    if patch.unique is not None:
+        print(f"  unique   {patch.unique} of 100, asked for {args.unique}")
     if patch.fixed:
         print(f"  repaired {', '.join(patch.fixed)}")
     missed = [word for word, verdict in patch.measured.items() if verdict is False]

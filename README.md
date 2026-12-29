@@ -34,6 +34,7 @@ listening models. After that it works offline.
 | `oscillove "acid bass" --out sounds` | Saves there instead of in `patches` |
 | `oscillove "acid bass, bright" --refine` | Keeps adjusting it by ear, to follow the words more closely |
 | `oscillove "acid bass, bright" --rounds 10` | Refines for longer |
+| `oscillove "acid bass" --unique 60` | Mixes in parts of other patches, so it sounds less like the one it started as |
 | `oscillove "supersaw lead" --synth serum` | Picks the closest finished preset for Serum 2, or for `lovelysix` |
 | `oscillove check "dark pad" sound.wav` | Says how well any sound fits a description |
 
@@ -55,6 +56,8 @@ because Oscillove has to hear a patch to judge it. The files are in `oscillove/r
 - Synth sounds are its strength. Realistic acoustic instruments are a bonus.
 - The match percentage says how well the sound fits the words, not how good it is. Use your ears.
 - Every Vital patch has four working macros, and responds to touch and the mod wheel.
+- `--unique` goes from 0 to 100, where 100 is as different as two unrelated patches. It can miss your
+  number, often on the low side, because fitting the words comes first. It takes 10 to 40 seconds longer.
 - If Vital is somewhere unusual, set `VITAL_PLUGIN` to the path of `Vital.vst3`.
 - If memory is short, refining plays fewer candidates at once and gets slower. Closing big programs helps.
 - Tested on Windows with Vital 1.0.7. macOS and Linux are untested.

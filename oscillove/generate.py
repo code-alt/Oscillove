@@ -31,6 +31,8 @@ ALTERNATIVES = 8  # after this many seeds the starting patches come round again
 OTHERS = 5  # how many other patches to try when the closest one is flawed
 FLAW = 6.0  # what a pop or a sour note costs, in logits
 REFINE = 4  # rounds, when asked to refine
+CROSSES = 14  # how many mixes to try for a unique patch
+OFF_TARGET = 12.0  # logits it costs to be a whole 100 less or more unique than asked
 NATURE = 8  # how many of the closest patches say what is natural
 
 
@@ -44,6 +46,7 @@ class Patch:
     check: CheckResult  # its details for `audio`
     measured: dict[str, bool | None]  # asked words confirmed by measurement alone. None: borderline
     fixed: tuple[str, ...] = ()  # what was wrong with the closest patch, and no longer is
+    unique: int | None = None  # when asked for: how different it sounds from the patch it came from, 0-100
 
 
 class Generator:
@@ -54,8 +57,11 @@ class Generator:
             raise ValueError("the synth must render at the checker's sample rate")
         self.checker, self.synth, self.library = checker, synth, library
 
-    def from_text(self, text: str, rounds: int = 0, seed: int = 0, progress: Callable[[int], None] = lambda done: None) -> Patch:
-        """The closest patch, played once and repaired if something is wrong. More `rounds` then refine it by ear."""
+    def from_text(self, text: str, rounds: int = 0, seed: int = 0, progress: Callable[[int], None] = lambda done: None, unique: float = 0) -> Patch:
+        """The closest patch, played once and repaired if something is wrong. More `rounds` then refine it by ear.
+
+        `unique`, from 0 to 1, then mixes in parts of other patches until it sounds that different.
+        """
         rng, reading = random.Random(seed), read(text)
         with torch.no_grad():
             wanted = self.checker.backbone.embed_text([reading.text])
@@ -81,8 +87,9 @@ class Generator:
         notes = self.synth.notes(best)
         phrases = [random_phrase(rng, notes) for _ in range(ENCORES)]
         objective = text_objective(self.checker, text, unwanted)
+        twist = (lambda preset: self._twist(preset, closest, notes, reading, unwanted, unique, rng)) if unique else None
         if not rounds:
-            return self._finish(text, best[None], objective, phrases, fixed=fixed)
+            return self._finish(text, best[None], objective, phrases, fixed=fixed, twist=twist)
         if self._menu is None:
             pool, limit = start, lambda vectors: vectors
         else:  # another starting point would be another patch, not a better version of this one
@@ -98,7 +105,7 @@ class Generator:
         found = search(objective, self.synth, pool, lambda: random_phrase(rng, notes), prior, rounds, seed=seed, limit=limit, progress=progress)
         finalists = torch.cat([found.vectors[:FINALISTS], best[None]])
         flawed = torch.tensor([FLAW * len(flaw) for flaw, *_ in self._listen(finalists, reading)])
-        return self._finish(text, finalists, objective, phrases, lambda vectors: prior(vectors) - flawed, fixed)
+        return self._finish(text, finalists, objective, phrases, lambda vectors: prior(vectors) - flawed, fixed, twist)
 
     def _repair(
         self, start: Tensor, prior: Callable[[Tensor], Tensor], reading: Reading, unwanted: list[str]
@@ -143,12 +150,14 @@ class Generator:
 
     def _listen(self, vectors: Tensor, reading: Reading) -> list[tuple[list[str], Tensor, Tensor]]:
         """Of each patch: its flaws, and how clearly each word applies, and the clips: a long note and a short tune."""
+        return self._hear(list(map(self.synth.build, vectors)), list(map(self.synth.notes, vectors)), reading)
+
+    def _hear(self, patches: list[Any], ranges: list[tuple[int, int]], reading: Reading) -> list[tuple[list[str], Tensor, Tensor]]:
         rate, phrases = self.synth.sample_rate, []
-        for vector in vectors:
-            low, high = self.synth.notes(vector)
+        for low, high in ranges:
             middle = min(max(60, low), high) if low <= 60 <= high else (low + high) // 2
             phrases += [[middle], [min(max(middle + step, low), high) for step in (-3, 0, 4, 0)]]
-        presets = [preset for preset in map(self.synth.build, vectors) for _ in range(2)]
+        presets = [preset for preset in patches for _ in range(2)]
         clips = self.synth.render(presets, phrases)
         heard = judge(torch.stack([measure(clip, phrase, rate) for clip, phrase in zip(clips, phrases, strict=True)]))
         found = [flaws(clip, phrase, rate) for clip, phrase in zip(clips, phrases, strict=True)]
@@ -157,6 +166,34 @@ class Generator:
             (sorted({flaw for flaw in found[i] + found[i + 1] if not (sour and flaw == "out of tune")}), heard[i : i + 2].mean(0), clips[i : i + 2])
             for i in range(0, len(clips), 2)
         ]
+
+    @torch.no_grad()
+    def _twist(
+        self, preset: Any, closest: Tensor, notes: tuple[int, int], reading: Reading, unwanted: list[str], unique: float, rng: random.Random
+    ) -> tuple[Any, int]:
+        """The mix that comes nearest to the asked uniqueness while it still fits the text, and its score.
+
+        100 is as far from the original as two unrelated patches of the library are from each other on average.
+        """
+        pool = closest.tolist() + [rng.randrange(len(self.library.vectors)) for _ in range(round(len(closest) * unique))]
+        mixes = [preset]
+        for _ in range(CROSSES):
+            mixes.append(self.synth.cross(preset, self.library.vectors[rng.choice(pool)], rng.uniform(unique / 2, 1), rng))
+        heard_all = self._hear(mixes, [notes] * len(mixes), reading)
+        clips = torch.stack([clips for *_, clips in heard_all])
+        sound = self.checker.backbone.embed_audio(clips.flatten(0, 1)).reshape(*clips.shape[:2], -1)
+        gaps = (1 - torch.cosine_similarity(sound, sound[:1], dim=-1)).mean(1)
+        some = self.library.embeddings[torch.randperm(len(self.library.embeddings), generator=torch.Generator().manual_seed(0))[:400]]
+        usual = float((1 - torch.cosine_similarity(some[:200], some[200:], dim=-1)).mean())
+        scores = (gaps / usual).clamp(0, 1)
+        columns, asked = list(WORDS), find_words(reading.text)
+        costs = torch.tensor([
+            FLAW * len(flaw) + MISSED_WORD * sum(1 - float(heard[columns.index(word)]) for word in asked)
+            + UNASKED * sum(float(heard[columns.index(word)]) for word in {*reading.avoid, *unwanted})
+            for flaw, heard, _ in heard_all
+        ])  # fmt: skip
+        best = int((self._fit(reading, clips) - costs - OFF_TARGET * (scores - unique).abs()).argmax())
+        return mixes[best], round(100 * float(scores[best]))
 
     @torch.no_grad()
     def _fit(self, reading: Reading, clips: Tensor) -> Tensor:
@@ -226,14 +263,16 @@ class Generator:
     def _finish(
         self, name: str, finalists: Tensor, objective: Objective, phrases: list[Phrase],
         prior: Callable[[Tensor], Tensor] = lambda vectors: torch.zeros(len(vectors)),
-        fixed: tuple[str, ...] = (),
+        fixed: tuple[str, ...] = (), twist: Callable[[Any], tuple[Any, int]] | None = None,
     ) -> Patch:
         """Pick the finalist that holds up best on new phrases, set its level and check it once more."""
         best = 0
         if len(finalists) > 1:
             scores = sum(score_patches(objective, self.synth, finalists, phrase) for phrase in phrases)
             best = int((scores / len(phrases) + prior(finalists)).argmax())
-        preset = self.synth.build(finalists[best])
+        preset, unique = self.synth.build(finalists[best]), None
+        if twist:
+            preset, unique = twist(preset)
         peak = float(self.synth.render([preset], phrases[:1]).abs().max())
         preset = self.synth.finish(preset, name, FINAL_PEAK / max(peak, 1e-6))
 
@@ -252,6 +291,7 @@ class Generator:
             measured={word: _verdict(average[word]) for word in find_words(read(name).text)}
             | {f"not {word}": _verdict(1 - average[word]) for word in read(name).avoid},
             fixed=fixed,
+            unique=unique,
         )
 
 

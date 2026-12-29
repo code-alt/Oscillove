@@ -1,6 +1,7 @@
 """Vital as a Synth: picks a complete patch, adjusts it, and plays it through the real plugin."""
 
 import os
+import random
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -11,7 +12,7 @@ from .preset import VitalPreset
 from .presets import Presets
 from .prompt import read
 from .synth import Param, Phrase
-from .tweak import KNOBS, PRICE, complete, straying, tweak
+from .tweak import KNOBS, PRICE, complete, cross, straying, tweak
 from .vst import VstHost, vstpreset
 from .words import WORDS, find_words
 
@@ -42,6 +43,9 @@ class Vital:
         seed, *knobs = (param.value(x) for param, x in zip(self.params, vector.tolist(), strict=True))
         values = {param.name: value for param, value in zip(KNOBS, knobs, strict=True)}
         return complete(tweak(self.seeds.preset(seed), values))
+
+    def cross(self, preset: VitalPreset, donor: Tensor, amount: float, rng: random.Random) -> VitalPreset:
+        return cross(preset, self.seeds.preset(self._seed(donor)), amount, rng)
 
     def notes(self, vector: Tensor) -> tuple[int, int]:
         return self.seeds[self._seed(vector)].notes
