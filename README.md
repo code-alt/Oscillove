@@ -62,6 +62,24 @@ because Oscillove has to hear a patch to judge it. The files are in `oscillove/r
 - If memory is short, refining plays fewer candidates at once and gets slower. Closing big programs helps.
 - Tested on Windows with Vital 1.0.7. macOS and Linux are untested.
 
+## Where this is going
+
+The goal is to describe a sound and get a patch worth keeping on whatever synth you own, as something you can open, learn from
+and change. A preset does that in a way a finished audio clip can't.
+
+Today that works best on Vital, where Oscillove writes a patch, plays it, hears what is wrong and fixes it. Serum 2 and LovelySix
+have finished presets so far, and making new ones from text is the next step for them.
+
+It doesn't have to stop at plugins. In a separate experiment, not included here, the same prompt reader helped make patches for
+an Arturia PolyBrute, a real analog synth, and we got some great ones. A favorite came from "warm dark pad into acid bass": a pad
+on one side of the morph knob, a bass on the other, and nearly two instruments in one.
+
+Still to solve:
+
+- **New patches for more synths.** Each one has its own controls and its own idea of what a knob does.
+- **Surprise.** `--unique` is a start, but a patch should be able to be unusual and still be what you asked for.
+- **Taste.** It can hear whether a sound is dark or out of tune. It can't hear whether it is good, so that part is still yours.
+
 ## Weights
 
 They are in `oscillove/weights`: `checker.pt` judges sounds, `library.pt` holds how thousands of patches sound, and `presets.zip`
