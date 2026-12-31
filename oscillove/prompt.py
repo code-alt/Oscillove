@@ -20,6 +20,7 @@ NAMES = {
     "clav, clavi": "clavinet",
     "videogame, 8bit, 16 bit, chip tune, arcade, console game": "video game",
     "brostep bass, tearout bass, dub step bass": "dubstep bass",
+    "shimmery pad, sparkly pad, sparkling pad, shimmering pad": "shimmer pad",
     "wub wub, wubs, wubby": "wub",
     "boom bap bass": "fat bass",
     "liquid bass, neurofunk bass, drum n bass, d&b bass, drum & bass": "dnb bass",
